@@ -33,7 +33,7 @@ without extra config.
 
 Cortex skills live in `skills/<name>/SKILL.md`. Codex has no native `skill`
 tool, so skills are loaded by reading the file with `shell` (`cat
-skills/<name>/SKILL.md`). The plugin manifest (`adapters/codex/plugin.json`)
+skills/<name>/SKILL.md`). The plugin manifest (`.codex-plugin/plugin.json`)
 declares `"skills": "./skills/"` for marketplace discovery.
 
 ## Multi-Agent Support

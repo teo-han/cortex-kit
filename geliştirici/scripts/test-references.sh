@@ -11,6 +11,11 @@
 # Exit 0 = no broken mandatory refs, 1 = broken refs found.
 set -uo pipefail
 
+# Force C locale — Turkish (tr_TR.UTF-8) collation breaks [a-z] ranges
+# (the letter 'i' is outside [a-z] in Turkish). Without this, -E grep
+# silently misses paths containing 'i' on Turkish systems.
+export LC_ALL=C
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$ROOT_DIR"
@@ -28,7 +33,7 @@ echo "─── Reference integrity (mandatory paths only) ───"
 while IFS=: read -r file line; do
   # Extract the path token from the line (greedy match for a repo path).
   # Use word boundaries to avoid matching .js inside .json, etc.
-  ref=$(echo "$line" | grep -oP '(?<![A-Za-z0-9_-])(thoughts/shared/guidance|skills|guidance|personas|agents|rules|docs|core|adapters|knowledge|hooks|geliştirici|scripts|bin|\.opencode|\.claude-plugin|\.codex-plugin|\.github)/[A-Za-z0-9_./-]+\.(md|mjs|js|ts|sh|json|cjs|yaml|yml|cmd|ps1)\b' | head -1)
+  ref=$(echo "$line" | grep -oP '(?<![A-Za-z0-9_-])(thoughts/shared/guidance|skills|guidance|personas|agents|rules|docs|core|adapters|knowledge|hooks|geliştirici|scripts|bin|\.agents|\.opencode|\.claude-plugin|\.codex-plugin|\.github)/[A-Za-z0-9_./-]+\.(md|mjs|js|ts|sh|json|cjs|yaml|yml|cmd|ps1)\b' | head -1)
   [ -z "$ref" ] && continue
   CHECKED=$((CHECKED+1))
 
@@ -92,7 +97,7 @@ while IFS=: read -r file line; do
     echo "❌ BROKEN: $file → $ref"
     BROKEN=$((BROKEN+1))
   fi
-done < <(grep -rnE '(thoughts/shared/guidance|skills|guidance|personas|agents|rules|docs|core|adapters|knowledge|hooks|geliştirici|scripts|bin|\.opencode|\.claude-plugin|\.codex-plugin|\.github)/[A-Za-z0-9_./-]+\.(md|mjs|js|ts|sh|json|cjs|yaml|yml|cmd|ps1)\b' . \
+done < <(grep -rnE '(thoughts/shared/guidance|skills|guidance|personas|agents|rules|docs|core|adapters|knowledge|hooks|geliştirici|scripts|bin|\.agents|\.opencode|\.claude-plugin|\.codex-plugin|\.github)/[A-Za-z0-9_./-]+\.(md|mjs|js|ts|sh|json|cjs|yaml|yml|cmd|ps1)\b' . \
   --include="*.md" --exclude-dir=".git" --exclude-dir="node_modules" --exclude-dir="test" \
   --exclude="cortex-kit-*-v[0-9]*.md" --exclude="*-findings-v[0-9]*.md" --exclude="cortex-kit-g-series-fixes.md" \
   --exclude="audit-phase-*.md" --exclude="karpathy-*.md" --exclude="cortex-kit-karpathy-*.md" 2>/dev/null)
