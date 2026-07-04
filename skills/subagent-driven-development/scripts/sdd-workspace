@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Ensure the SDD workspace directory exists and is self-ignoring, then print
+# its absolute path. Safe to run repeatedly.
+set -euo pipefail
+
+# Resolve the repo root from the current directory (tolerates being run from
+# anywhere inside the repo). Fall back to the current directory.
+root="."
+if command -v git >/dev/null 2>&1; then
+  root="$(git rev-parse --show-toplevel 2>/dev/null || echo .)"
+fi
+
+ws="${root}/.cortex/sdd"
+mkdir -p "${ws}"
+
+# Self-ignoring: ignore everything inside the workspace without affecting
+# the .cortex/ parent (which may be tracked). Idempotent.
+gitignore="${ws}/.gitignore"
+if [ ! -f "${gitignore}" ] || ! grep -qx '\*' "${gitignore}" 2>/dev/null; then
+  printf '*\n' > "${gitignore}"
+fi
+
+# Print the absolute path so callers can capture it.
+printf '%s\n' "$(cd "${ws}" && pwd)"

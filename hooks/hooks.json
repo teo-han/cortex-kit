@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./adapters/claude-code/session-start",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

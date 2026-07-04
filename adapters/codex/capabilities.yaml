@@ -1,0 +1,15 @@
+# F-23 — Codex CLI adapter capability flags.
+# Note: codex CLI plugin marketplace currently requires a manifest not shipped
+# here (see geliştirici/README.md known-debt), so setup --platform codex may
+# still fail at the marketplace-add step. Capabilities below describe the
+# target surface the adapter assumes once installed.
+min_version: "0.142.0"
+native_web_search: false      # codex has no native web tool — falls back to research subagent
+native_skill_tool: false      # reads SKILL.md via context-inject / session-start
+native_ask_user: true
+subagent: true
+native_read: true
+native_write: true
+native_edit: true
+native_bash: true
+native_grep: true

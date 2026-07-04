@@ -1,0 +1,14 @@
+# F-23 — Pi adapter capability flags (machine-readable; feeds guidance routing)
+# Actions are translated via adapters/pi/tool-mapping.md; these flags let the
+# orchestrator skip unsupported actions rather than dispatch a skill that
+# will fail (per C-CAPABILITY-REGISTRY audit finding).
+min_version: "0.80.0"
+native_web_search: true      # via @juicesharp/rpiv-web-tools (sibling plugin)
+native_skill_tool: false     # no built-in skill tool — invoke via `read` SKILL.md
+native_ask_user: true        # via @juicesharp/rpiv-ask-user-question (sibling)
+subagent: true               # via @tintinweb/pi-subagents (sibling)
+native_read: true
+native_write: true
+native_edit: true
+native_bash: true
+native_grep: true            # built-in when active

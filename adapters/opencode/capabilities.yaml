@@ -1,0 +1,11 @@
+# F-23 — OpenCode adapter capability flags.
+min_version: "0.1.0"          # opencode has no stable versioning yet; floor only
+native_web_search: true
+native_skill_tool: true      # opencode has a skill tool surface
+native_ask_user: true
+subagent: true
+native_read: true
+native_write: true
+native_edit: true
+native_bash: true
+native_grep: true

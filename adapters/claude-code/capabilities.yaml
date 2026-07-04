@@ -1,0 +1,11 @@
+# F-23 — Claude Code adapter capability flags.
+min_version: "2.0.0"
+native_web_search: true
+native_skill_tool: true       # Claude Code discovers skills via SKILL.md
+native_ask_user: true
+subagent: true                # Claude Code has native subagent/task tool
+native_read: true
+native_write: true
+native_edit: true
+native_bash: true
+native_grep: true

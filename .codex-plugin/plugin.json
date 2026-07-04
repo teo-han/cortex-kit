@@ -1,0 +1,7 @@
+{
+  "name": "cortex-kit",
+  "version": "0.1.0",
+  "description": "Cortex-Kit hybrid development framework (Cortex orchestrator + Vibe personas + Ponytail minimalism)",
+  "skills": "./skills/",
+  "hooks": "./adapters/codex/hooks-codex.json"
+}

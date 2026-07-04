@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "adapters/codex/run-hook.cmd session-start-codex",
+            "statusMessage": "Loading cortex bootstrap"
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "adapters/codex/run-hook.cmd session-start-codex",
+            "statusMessage": "Reloading cortex bootstrap after compact"
+          }
+        ]
+      }
+    ]
+  }
+}

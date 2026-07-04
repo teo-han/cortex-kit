@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Build a review package: commit list, changed-file summary, and the full
+# diff with 10 lines of context, for the reviewer to read once.
+#   usage (git repo):    review-package <base-sha> <head-sha>
+#   usage (no git repo, F-45): review-package --snapshot <task-number>
+# Writes .cortex/sdd/review-<base7>..<head7>.diff (git mode) or
+# .cortex/sdd/review-task-<N>-snapshot.diff (snapshot mode) and prints its path.
+set -euo pipefail
+
+# F-45: no-git fallback. This repo currently has no .git directory (see
+# Phase 0 audit), so SDD cannot rely on commit SHAs to diff a task's
+# before/after state. task-brief snapshots the working tree at task start
+# when git is unavailable; this mode diffs that snapshot against the
+# current tree instead of two commits.
+if [ "${1:-}" = "--snapshot" ]; then
+  if [ "$#" -ne 2 ]; then
+    printf 'usage: %s --snapshot <task-number>\n' "$0" >&2
+    exit 2
+  fi
+  n="$2"
+  root="$(pwd)"
+  ws="${root}/.cortex/sdd"
+  snap="${ws}/task-${n}-snapshot-base"
+  if [ ! -d "$snap" ]; then
+    printf 'error: no snapshot found for task %s at %s -- run task-brief for this task first\n' "$n" "$snap" >&2
+    exit 1
+  fi
+  out="${ws}/review-task-${n}-snapshot.diff"
+  {
+    printf '# Review package (no-git snapshot mode, F-45)\n'
+    printf '# task: %s\n' "$n"
+    printf '# base snapshot: %s\n' "$snap"
+    printf '# head: current working tree (%s)\n\n' "$root"
+    printf '## Changed files\n\n'
+    LC_ALL=C diff -rq -x .git -x .cortex -x node_modules "$snap" "$root" | sed "s#^Files ${snap}/#Files snapshot/#; s#^Files ${root}/#Files current/#; s#^Only in ${snap}#Only in snapshot#; s#^Only in ${root}#Only in current#" || true
+    printf '\n## Full diff (context: 10 lines)\n\n'
+    LC_ALL=C diff -ru -U10 -x .git -x .cortex -x node_modules --label snapshot --label current "$snap" "$root" || true
+  } > "$out"
+  printf '%s\n' "$out"
+  exit 0
+fi
+
+if [ "$#" -ne 2 ]; then
+  printf 'usage: %s <base-sha> <head-sha>\n' "$0" >&2
+  printf '   or: %s --snapshot <task-number>   (when no git repo exists)\n' "$0" >&2
+  exit 2
+fi
+
+base="$1"; head="$2"
+
+if ! command -v git >/dev/null 2>&1 || ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  printf 'error: no git repository found here -- use `%s --snapshot <task-number>` instead\n' "$0" >&2
+  exit 1
+fi
+
+# Validate both arguments resolve to real commits.
+for rev in "$base" "$head"; do
+  if ! git rev-parse --verify --quiet "$rev^{commit}" >/dev/null; then
+    printf 'error: not a valid commit: %s\n' "$rev" >&2
+    exit 1
+  fi
+done
+
+base_full="$(git rev-parse "$base")"
+head_full="$(git rev-parse "$head")"
+base7="${base_full:0:7}"
+head7="${head_full:0:7}"
+
+# Resolve the SDD workspace (create if missing).
+root="$(git rev-parse --show-toplevel 2>/dev/null || echo .)"
+ws="${root}/.cortex/sdd"; mkdir -p "$ws"
+out="${ws}/review-${base7}..${head7}.diff"
+
+{
+  printf '# Review package\n'
+  printf '# range: %s..%s\n' "$base7" "$head7"
+  printf '# base: %s\n' "$base_full"
+  printf '# head: %s\n\n' "$head_full"
+
+  printf '## Commits\n\n'
+  git log --oneline "${base_full}..${head_full}"
+  printf '\n## Changed files\n\n'
+  git diff --stat "${base_full}" "${head_full}"
+  printf '\n## Full diff (context: 10 lines)\n\n'
+  git diff -U10 "${base_full}" "${head_full}"
+} > "$out"
+
+printf '%s\n' "$out"

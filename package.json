@@ -1,0 +1,57 @@
+{
+  "name": "@teo-han/cortex-kit",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Hybrid development framework unifying Cortex (risk-managed process), Vibe-Coder-Kit (persona-driven domain expertise), and Ponytail (code minimalism) into one coherent workflow across multiple AI coding platforms.",
+  "keywords": [
+    "pi-package",
+    "skills",
+    "orchestrator",
+    "tdd",
+    "debugging",
+    "collaboration",
+    "workflow",
+    "memory",
+    "personas",
+    "minimalism",
+    "code-review",
+    "risk-scoring"
+  ],
+  "license": "MIT",
+  "main": "./adapters/opencode/plugin.js",
+  "bin": {
+    "cortex-kit": "./bin/cortex.mjs"
+  },
+  "scripts": {
+    "setup": "node bin/cortex.mjs setup",
+    "init": "node bin/cortex.mjs init",
+    "status": "node bin/cortex.mjs status",
+    "validate": "bash geliştirici/scripts/validate.sh",
+    "test:adapters": "bash geliştirici/scripts/test-adapters.sh",
+    "test:references": "bash geliştirici/scripts/test-references.sh",
+    "test:hooks": "bash geliştirici/scripts/test-hooks.sh",
+    "scaffold": "bash scripts/scaffold-thoughts.sh"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "agents/",
+    "guidance/",
+    "core/",
+    "rules/",
+    "personas/",
+    "adapters/",
+    "docs/",
+    "thoughts/",
+    "scripts/install.sh",
+    "scripts/scaffold-thoughts.sh",
+    "README.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": ["./adapters/pi/extension.ts"],
+    "skills": ["./skills"]
+  }
+}

@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Extract one task's markdown text from an implementation plan file into a
+# standalone brief file under the SDD workspace.
+#   usage: task-brief <plan-file> <task-number>
+set -euo pipefail
+
+if [ "$#" -ne 2 ]; then
+  printf 'usage: %s <plan-file> <task-number>\n' "$0" >&2
+  exit 2
+fi
+
+plan="$1"; n="$2"
+
+if [ ! -f "$plan" ]; then
+  printf 'error: plan file not found: %s\n' "$plan" >&2
+  exit 1
+fi
+
+# Resolve the SDD workspace (create if missing).
+root="."
+if command -v git >/dev/null 2>&1; then
+  root="$(git rev-parse --show-toplevel 2>/dev/null || echo .)"
+fi
+ws="${root}/.cortex/sdd"; mkdir -p "$ws"
+out="${ws}/task-${n}-brief.md"
+
+# Extract from the "Task <n>" heading (any level) up to -- but not including --
+# the next task heading or any sibling/parent heading. Fails if not found.
+content="$(awk -v n="$n" '
+  function heading_level(line, m) {
+    if (match(line, /^#+/)) {
+      m = RLENGTH
+      if (substr(line, m + 1, 1) ~ /[[:space:]]/) return m
+    }
+    return 0
+  }
+  {
+    lvl = heading_level($0)
+    if (!started) {
+      if (lvl > 0 && $0 ~ "Task " n "([^0-9]|$)") { started = 1; target_lvl = lvl; print; next }
+      next
+    }
+    if (lvl > 0 && lvl <= target_lvl && $0 !~ "Task " n "([^0-9]|$)") exit
+    print
+  }
+' "$plan")"
+
+if [ -z "$content" ]; then
+  printf 'error: heading for Task %s not found in %s\n' "$n" "$plan" >&2
+  exit 1
+fi
+
+printf '%s\n' "$content" > "$out"
+
+# F-45: no-git fallback. review-package needs a "before" state to diff
+# against; without git, there are no commits to diff between, so snapshot
+# the working tree now (task start) for review-package to diff against
+# later (task end). Skipped entirely when git is available -- git already
+# does this job better via commit SHAs.
+if ! command -v git >/dev/null 2>&1 || ! git -C "$root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  snap="${ws}/task-${n}-snapshot-base"
+  rm -rf "$snap"
+  mkdir -p "$snap"
+  tar -C "$root" --exclude='./.git' --exclude='./.cortex' --exclude='./node_modules' -cf - . | tar -C "$snap" -xf -
+  printf 'no git repo found -- snapshotted working tree to %s for review-package\n' "$snap" >&2
+fi
+
+printf '%s\n' "$out"

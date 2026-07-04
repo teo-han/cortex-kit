@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="${CORTEX_PLUGIN_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+SKILL="$ROOT/skills/using-cortex/SKILL.md"
+MAPPING="$ROOT/adapters/codex/tool-mapping.md"
+
+json_escape() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\n'/\\n}"
+  s="${s//$'\r'/\\r}"
+  s="${s//$'\t'/\\t}"
+  printf '%s' "$s"
+}
+
+content=""
+if [ -f "$SKILL" ]; then
+  body="$(sed '/^---$/,/^---$/d' "$SKILL")"
+  content="<EXTREMELY_IMPORTANT>
+Cortex session bootstrap. Load the using-cortex skill and route every task through the orchestrator before acting.
+
+${body}
+</EXTREMELY_IMPORTANT>"
+fi
+if [ -f "$MAPPING" ]; then
+  content="${content}
+
+## Codex tool mapping
+
+$(cat "$MAPPING")"
+fi
+
+if [ -z "$content" ]; then
+  printf '{"hookSpecificOutput":{"additionalContext":""}}'
+  exit 0
+fi
+
+printf '{"hookSpecificOutput":{"additionalContext":"%s"}}' "$(json_escape "$content")"
+exit 0

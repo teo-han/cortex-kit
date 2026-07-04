@@ -1,0 +1,10 @@
+{
+  "name": "cortex-kit-local",
+  "plugins": [
+    {
+      "name": "cortex",
+      "source": "./",
+      "description": "Cortex-Kit — hybrid AI development framework (Cortex orchestrator + Vibe personas + Ponytail minimalism)"
+    }
+  ]
+}

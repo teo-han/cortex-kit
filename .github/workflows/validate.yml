@@ -1,0 +1,32 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Test scripts live under geliştirici/scripts/ (developer-facing).
+      # See geliştirici/README.md for the separation rationale.
+      - name: Run validation suite
+        run: bash geliştirici/scripts/validate.sh
+
+      - name: Run adapter coverage test
+        run: bash geliştirici/scripts/test-adapters.sh
+
+      - name: Run reference integrity test
+        run: bash geliştirici/scripts/test-references.sh
+
+      - name: Run hook smoke test
+        run: bash geliştirici/scripts/test-hooks.sh

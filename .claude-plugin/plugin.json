@@ -1,0 +1,20 @@
+{
+  "name": "cortex",
+  "description": "Cortex-Kit — hybrid AI development framework (Cortex orchestrator + Vibe personas + Ponytail minimalism)",
+  "version": "0.1.0",
+  "skills": ["./skills/*/SKILL.md"],
+  "agents": ["./agents/*.md"],
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./adapters/claude-code/session-start",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

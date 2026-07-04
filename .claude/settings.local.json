@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bash geliştirici/scripts/build-registry.sh)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(type\\(d\\), len\\(d\\) if isinstance\\(d,list\\) else d.keys\\(\\)\\)\")",
+      "Bash(node bin/cortex.mjs status)",
+      "Bash(node bin/cortex.mjs setup --help)",
+      "Bash(node bin/cortex.mjs --help)",
+      "Bash(command -v agy)",
+      "Bash(echo \"exit:$?\")",
+      "Bash(agy plugin *)",
+      "Bash(codex plugin *)",
+      "Read(//home/teohan/.codex/**)",
+      "Read(//home/teohan/.local/**)",
+      "Bash(xargs -I{} sh -c 'echo ==={}===; cat {}')",
+      "Bash(pi --help)",
+      "Bash(pi list *)",
+      "Read(//home/teohan/.claude/plugins/**)",
+      "Read(//home/teohan/.claude/**)",
+      "Bash(claude plugin *)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d.get\\('hooks',{}\\),indent=2\\)\\)\")",
+      "Bash(node -c /home/teohan/Repos/cortex-kit/.opencode/plugins/ponytail.mjs)",
+      "Bash(opencode --help)",
+      "Bash(opencode debug *)",
+      "Bash(timeout 15 opencode run --help)",
+      "Bash(echo \"EXIT:$?\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(list\\(d.get\\('packages',{}\\).get\\('',''\\).items\\(\\)\\) if False else d.get\\('packages',{}\\).get\\(''\\)\\)\")",
+      "Bash(python3 -c \"import json; d=json.load\\(open\\('package.json'\\)\\); print\\(d.get\\('dependencies'\\), d.get\\('devDependencies'\\)\\)\")",
+      "Bash(node -c .opencode/plugins/ponytail.mjs)",
+      "Bash(bash geliştirici/scripts/validate.sh)",
+      "Bash(awk ' *)",
+      "Bash(python3 *)"
+    ]
+  }
+}
